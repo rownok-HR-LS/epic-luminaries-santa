@@ -72,11 +72,11 @@ function saveWishlist_(d) {
   try {
     const book = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = book.getSheetByName('Wishlist') || book.insertSheet('Wishlist');
-    if (sheet.getLastRow() === 0) sheet.appendRow(['Time', 'Email', 'Would call first', 'Came from']);
+    if (sheet.getLastRow() === 0) sheet.appendRow(['Time', 'Email', 'Wants first', 'Came from']);
     sheet.appendRow([
       new Date(),
       email,
-      String(d.luminary || '').slice(0, 60),
+      ({ talk: 'Talk with great minds', books: 'Read the holy books', memorial: 'Memorial Corner', all: 'All three' })[d.feature] || 'Not chosen',
       String(d.source || 'santa').replace(/[^a-z0-9_-]/gi, '').slice(0, 30),
     ]);
   } finally {

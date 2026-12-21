@@ -1,5 +1,5 @@
 // POST /api/wishlist
-// Body: { email, luminary, consent: true, source, website (honeypot) }
+// Body: { email, feature, consent: true, source, website (honeypot) }
 // Sends each entry to WISHLIST_WEBHOOK_URL (a Google Apps Script web app that writes to a Sheet; see README).
 // Locally, without that variable, entries are written to data/wishlist.jsonl so the preview works.
 import { appendFile, mkdir } from "node:fs/promises";
@@ -32,7 +32,7 @@ export async function POST(request) {
   const entry = {
     time: new Date().toISOString(),
     email,
-    luminary: String(body.luminary || "").slice(0, 60),
+    feature: ["talk", "books", "memorial", "all"].includes(body.feature) ? body.feature : "",
     source: String(body.source || "santa").replace(/[^a-z0-9_-]/gi, "").slice(0, 30),
   };
 
