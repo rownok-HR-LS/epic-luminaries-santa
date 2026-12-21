@@ -33,7 +33,15 @@ Google Apps Script attached to a Google Sheet (`apps-script/Code.gs`).
 4. Optional: in the editor pick `testSanta` and press **Run** to check the key (approve the permissions it asks for).
 5. **Deploy → New deployment → type: Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy
    the web app URL (it ends in `/exec`).
-6. Paste that URL into `public/config.js` (`endpoint: "…/exec"`), commit and push. GitHub Pages redeploys in about a minute.
+6. Paste that URL into `public/config.js` (`endpoint: "…/exec"`), commit, then publish (below).
+
+**Publishing to GitHub Pages:** Pages serves the `gh-pages` branch, which holds only the `public/` folder.
+After committing on `main`, run:
+
+```
+git push origin main
+git push origin `git subtree split --prefix public main`:refs/heads/gh-pages --force
+```
 
 Without the URL the site still works: Santa uses scripted answers, but wishlist signups can't be saved.
 
