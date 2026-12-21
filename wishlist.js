@@ -28,7 +28,7 @@
     const payload = {
       action: "wishlist",
       email,
-      luminary: $("luminary").value,
+      feature: (form.querySelector('input[name="feature"]:checked') || {}).value || "",
       consent: true,
       source,
       website: form.elements.website.value,
@@ -54,7 +54,7 @@
         ? "Please enter a valid email address."
         : "Sorry, we couldn't save that just now. Please try again in a moment.";
       btn.disabled = false;
-      btn.textContent = "Join the wishlist";
+      btn.textContent = "Add me to the wishlist";
     }
   });
 })();
