@@ -756,6 +756,40 @@ body[data-phase="call"] .sleigh-fly, body[data-phase="call"] .baubles { display:
   transform: scale(1.04); transform-origin: 50% 40%;
 }
 .portrait-large .santa-clip { transform: scale(1.5); transform-origin: 48% 24%; }
-.clip-talk { opacity: 0; transition: opacity .16s ease; }
+.santa-clip-box { position: absolute; inset: 0; }
+.clip-talk { opacity: 0; transition: opacity .25s ease; }
 .santa-video.talking .clip-talk { opacity: 1; }
 .portrait.has-video > svg { visibility: hidden; }
+
+/* Keep the text clear of the snowy scene: the page leaves the scene's full height free */
+:root { --scene-h: clamp(190px, 28vh, 300px); }
+.page-santa .intro { padding-bottom: calc(var(--scene-h) + 16px); }
+body[data-phase="call"] { --scene-h: clamp(120px, 17vh, 190px); }
+.call { padding-bottom: calc(var(--scene-h) + 16px); }
+@media (max-width: 560px) {
+  :root { --scene-h: clamp(150px, 24vh, 210px); }
+  .page-santa .intro { padding-bottom: calc(var(--scene-h) + 12px); }
+  body[data-phase="call"] { --scene-h: clamp(110px, 16vh, 150px); }
+}
+@media (min-width: 961px) {
+  :root { --scene-h: clamp(170px, 24vh, 300px); }
+  /* the card may stand in the snow; only the text needs the scene's full height clear */
+  .page-santa .lum-card { margin-bottom: calc(var(--scene-h) * -0.7); }
+}
+/* the call fits one screen: Santa's circle scales with the screen height */
+body[data-phase="call"] .portrait-ring { width: min(340px, 64vw, 36vh); }
+body[data-phase="call"] { --scene-h: clamp(110px, 15vh, 180px); }
+body[data-phase="call"] .call { min-height: 0; padding-bottom: calc(var(--scene-h) + 12px); }
+/* shorter laptop screens: tighten so the snowy scene stays on the first screen */
+@media (min-width: 961px) and (max-height: 860px) {
+  .intro h1 { font-size: min(76px, 9.4vh); }
+  .lede { margin-top: 16px; }
+  .call-form { margin-top: 24px; }
+  body[data-phase="call"] .portrait-ring { width: min(340px, 64vw, 31vh); }
+  body[data-phase="call"] .captions { min-height: 84px; }
+  body[data-phase="call"] .call-meta { margin-top: 12px; }
+}
+@media (min-width: 961px) and (max-height: 860px) {
+  .lum-card .portrait { aspect-ratio: auto; height: 36vh; }
+}
+@media (max-width: 1540px) { .baubles { display: none; } }

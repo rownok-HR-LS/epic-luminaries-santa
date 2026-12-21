@@ -1,75 +1,106 @@
-// Santa on video. The home card plays Santa waving hello. The call portrait has two clips made
-// from the same pose: one of Santa listening, one of him talking. While he speaks, the talking clip shows; whenever his voice pauses
-// (between phrases, at commas and full stops, while he listens) it fades back to the listening clip.
+// Santa on video. The home card plays Santa waving hello. The call portrait has two clips made from
+// the same pose: Santa listening and Santa talking. While he speaks the talking clip shows; when his
+// voice really pauses (a sentence break, or while he listens) it fades to the listening clip.
 // The pauses come from the lip-sync engine in santa.js, which sets data-viseme on the portrait.
-// If the clips can't play, the drawn Santa stays.
+//
+// The clips are only a few seconds long, so each one plays from two copies that dissolve into each
+// other at the loop point. A long sentence never shows a hard jump back to the start, and after a
+// pause the talking clip carries on from where it stopped. If the clips can't play, the drawn Santa
+// stays.
 (() => {
   const V = document.currentScript?.dataset.v || "1";
   const SRC = { idle: `media/santa-idle.mp4?v=${V}`, talk: `media/santa-talk.mp4?v=${V}`, wave: `media/santa-wave.mp4?v=${V}` };
   const POSTER = `media/santa-poster.jpg?v=${V}`;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const QUIET_MS = 260; // how long the voice must pause before the mouth stops
-  const TALK_FROM = 1.4; // the talking clip opens with the wave; loop only the part after his hand comes down
+  const QUIET_MS = 560; // a pause shorter than this (a comma, a breath, a sentence break) keeps Santa talking
+  const XFADE = 0.45;   // seconds the two copies overlap at the loop point
 
-  function clip(kind) {
+  function video(src) {
     const v = document.createElement("video");
-    v.className = `santa-clip clip-${kind}`;
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.loop = false;
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
     v.poster = POSTER;
-    v.src = SRC[kind];
+    v.src = src;
     return v;
   }
+  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
 
-  function play(v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  // One clip that loops seamlessly between `from` and the end, using two copies.
+  function seamless(kind, from) {
+    const box = document.createElement("div");
+    box.className = `santa-clip-box clip-${kind}`;
+    const a = video(SRC[kind]), b = video(SRC[kind]);
+    for (const v of [a, b]) { v.className = "santa-clip"; v.style.transition = `opacity ${XFADE}s linear`; box.appendChild(v); }
+    b.style.opacity = "0";
+    let front = a, back = b, running = false, swapping = false;
+
+    function step() {
+      if (!running) return;
+      const d = front.duration;
+      if (d && !swapping && front.currentTime >= d - XFADE - 0.05) {
+        swapping = true;
+        back.currentTime = from;
+        play(back);
+        back.style.opacity = "1";
+        front.style.opacity = "0";
+        const old = front;
+        front = back; back = old;
+        setTimeout(() => { old.pause(); swapping = false; }, XFADE * 1000 + 60);
+      }
+      requestAnimationFrame(step);
+    }
+    return {
+      box, first: a,
+      start(at) {
+        if (running) return;
+        running = true;
+        if (typeof at === "number") front.currentTime = at;
+        play(front);
+        requestAnimationFrame(step);
+      },
+      stop() { running = false; front.pause(); back.pause(); },
+    };
+  }
 
   document.querySelectorAll(".portrait").forEach((portrait) => {
     const live = portrait.id === "orb"; // the call portrait talks; the card one just waves
     const wrap = document.createElement("div");
     wrap.className = "santa-video";
-    const idle = clip(live ? "idle" : "wave");
-    wrap.appendChild(idle);
-    let talk = null;
-    if (live) { talk = clip("talk"); talk.loop = false; wrap.appendChild(talk); }
+    // the talking clip opens with the wave; loop only the part after his hand comes down
+    const idle = seamless(live ? "idle" : "wave", 0);
+    wrap.appendChild(idle.box);
+    const talk = live ? seamless("talk", 1.4) : null;
+    if (talk) wrap.appendChild(talk.box);
     portrait.appendChild(wrap);
 
-    idle.addEventListener("loadeddata", () => {
+    idle.first.addEventListener("loadeddata", () => {
       portrait.classList.add("has-video");
-      if (!reduce) play(idle);
+      if (!reduce) idle.start();
     }, { once: true });
-    idle.addEventListener("error", () => { wrap.remove(); portrait.classList.remove("has-video"); }, { once: true });
-    if (!live) return;
+    idle.first.addEventListener("error", () => { wrap.remove(); portrait.classList.remove("has-video"); }, { once: true });
+    if (!talk) return;
 
-    let talking = false, lastSound = 0;
+    let talking = false, lastSound = 0, startedOnce = false, stopTimer = 0;
     function setTalking(on) {
       if (on === talking) return;
       talking = on;
       wrap.classList.toggle("talking", on);
+      clearTimeout(stopTimer);
       if (on) {
-        // pick up somewhere new in the talking part each time, so phrases don't all look the same
-        const d = talk.duration || 4;
-        if (talk.paused) talk.currentTime = TALK_FROM + Math.random() * Math.max(0, d - TALK_FROM - 1);
-        play(talk);
+        talk.start(startedOnce ? undefined : 1.4); // carry on from where he paused
+        startedOnce = true;
+      } else {
+        // let the fade finish, then hold the talking clip where it is
+        stopTimer = setTimeout(() => { if (!talking) talk.stop(); }, 300);
       }
     }
-    // Watch the mouth shapes the lip-sync engine writes.
-    new MutationObserver(() => {
-      const speaking = portrait.dataset.state === "speaking";
-      if (speaking && portrait.dataset.viseme && portrait.dataset.viseme !== "rest") {
-        lastSound = performance.now();
-        setTalking(true);
-      }
-      if (!speaking) setTalking(false);
-    }).observe(portrait, { attributes: true, attributeFilter: ["data-viseme", "data-state"] });
     (function tick() {
       const now = performance.now();
-      if (portrait.dataset.state === "speaking" && portrait.dataset.viseme && portrait.dataset.viseme !== "rest") { lastSound = now; setTalking(true); }
-      if (talking && now - lastSound > QUIET_MS) setTalking(false);
-      if (talk.duration && talk.currentTime >= talk.duration - 0.1) talk.currentTime = TALK_FROM;
+      const speaking = portrait.dataset.state === "speaking";
+      if (speaking && portrait.dataset.viseme && portrait.dataset.viseme !== "rest") lastSound = now;
+      // stay on the talking clip until the voice has been quiet a moment, even between sentences
+      setTalking(now - lastSound < QUIET_MS);
       requestAnimationFrame(tick);
     })();
-    // Pause the hidden talking clip after it fades out, so it picks up fresh next time.
-    talk.addEventListener("transitionend", () => { if (!talking) talk.pause(); });
-    talk.addEventListener("ended", () => { talk.currentTime = TALK_FROM; if (talking) play(talk); });
   });
 })();

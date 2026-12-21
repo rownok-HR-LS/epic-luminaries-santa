@@ -139,18 +139,82 @@
   const farTrees = [40, 110, 180, 420, 520, 880, 940, 1100, 1160, 1240, 1380, 1440, 1500, 1560].map((x, i) => tree(x, 252 + (i % 3) * 8, 52 + (i % 4) * 10, "#0e4a33", "#13603f", true)).join("");
   const midTrees = [60, 150, 460, 900, 1180, 1290, 1400, 1480, 1560].map((x, i) => tree(x, 312 + (i % 2) * 8, 100 + (i % 3) * 22)).join("");
 
-  scene.innerHTML = `
-    <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  // The scene keeps its full height on every screen: on wide screens it grows sideways with more
+  // snowy hills and pines instead of cropping off the tops of the tree, workshop and snowman.
+  const TOP = 64, H = 400 - TOP; // the part of the drawing that must always show
+  const wave = (xa, xb, y0, join, amp, seed) => {
+    // a gentle snowy ridge from xa to xb that meets the main hills at height y0 on the join side
+    const pts = [];
+    const n = Math.max(2, Math.round(Math.abs(xb - xa) / 180));
+    for (let i = 0; i <= n; i++) {
+      const x = xa + ((xb - xa) * i) / n;
+      const fromJoin = Math.abs(x - join) / 400;
+      pts.push([x, y0 + Math.sin(i * 1.7 + seed) * amp * Math.min(1, fromJoin)]);
+    }
+    let d = `M${pts[0][0].toFixed(0)} ${pts[0][1].toFixed(0)}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0p] = pts[i - 1], [x1, y1] = pts[i];
+      d += ` Q${x0.toFixed(0)} ${y0p.toFixed(0)} ${((x0 + x1) / 2).toFixed(0)} ${((y0p + y1) / 2).toFixed(0)}`;
+    }
+    const last = pts[pts.length - 1];
+    return d + ` L${last[0].toFixed(0)} ${last[1].toFixed(0)}`;
+  };
+  const LAYERS = [
+    // [left edge y, right edge y, colour]
+    [250, 224, "#f2d3d6"],
+    [296, 286, "#fbe8ea"],
+    [344, 346, "#fff3f4"],
+    [360, 366, "#ffffff"],
+  ];
+  function sides(x0, x1, layer) {
+    const [yl, yr, fill] = LAYERS[layer];
+    let out = "";
+    if (x0 < 0) out += `<path d="${wave(x0, 0, yl, 0, 14, layer)} V400 H${x0.toFixed(0)}z" fill="${fill}"/>`;
+    if (x1 > 1600) out += `<path d="${wave(1600, x1, yr, 1600, 14, layer + 2)} V400 H1600z" fill="${fill}"/>`;
+    return out;
+  }
+  function extraTrees(x0, x1, far) {
+    let out = "";
+    const step = far ? 74 : 150;
+    for (const [a, b] of [[x0, 0], [1600, x1]]) {
+      if (b - a < 20) continue;
+      let i = 0;
+      for (let x = a + step * 0.5; x < b - 10; x += step + ((i * 37) % 40) - 20, i++) {
+        out += far
+          ? tree(x, 252 + (i % 3) * 8, 52 + (i % 4) * 10, "#0e4a33", "#13603f", true)
+          : tree(x, 316 + (i % 2) * 10, 96 + (i % 3) * 20);
+      }
+    }
+    return out;
+  }
+
+  function draw() {
+    const w = scene.clientWidth || 1, h = scene.clientHeight || 1;
+    const need = (H * w) / h; // drawing width that fits this box with no cropping
+    let x0, vw;
+    if (need >= 1600) { vw = need; x0 = 800 - vw / 2; }
+    else { vw = need; x0 = Math.min(1600 - vw, Math.max(0, 560 - vw / 2)); } // narrow: keep the tree and workshop
+    const x1 = x0 + vw;
+    scene.innerHTML = `
+    <svg viewBox="${x0.toFixed(1)} ${TOP} ${vw.toFixed(1)} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      ${sides(x0, x1, 0)}
       <path d="M0 250 C200 196 380 226 600 206 S1000 176 1200 214 S1480 196 1600 224 V400 H0z" fill="#f2d3d6"/>
-      ${farTrees}
+      ${farTrees}${extraTrees(x0, x1, true)}
+      ${sides(x0, x1, 1)}
       <path d="M0 296 C250 250 520 286 760 262 S1250 250 1600 286 V400 H0z" fill="#fbe8ea"/>
       <path d="M0 304 C250 262 520 296 760 272 S1250 262 1600 296" fill="none" stroke="#ffffff" stroke-width="6" opacity=".9"/>
-      ${midTrees}
+      ${midTrees}${extraTrees(x0, x1, false)}
       ${workshop}
       ${big}
+      ${sides(x0, x1, 2)}
       <path d="M0 344 C300 312 600 352 900 330 S1400 318 1600 346 V400 H0z" fill="#fff3f4"/>
+      ${sides(x0, x1, 3)}
       <path d="M0 360 C300 334 600 372 900 352 S1400 342 1600 366 V400 H0z" fill="#ffffff"/>
       ${snowman}
     </svg>`;
+  }
+  draw();
+  let st;
+  new ResizeObserver(() => { clearTimeout(st); st = setTimeout(draw, 120); }).observe(scene);
   if (reduce) scene.classList.add("still");
 })();
