@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Join the wishlist – Epic Luminaries</title>
   <meta name="description" content="Talk with history's greatest minds, read the holy books of four faiths, and keep someone you have lost a little closer. Join the Epic Luminaries wishlist.">
-  <meta name="theme-color" content="#fbf7f1">
+  <meta name="theme-color" content="#a3111f">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612220150">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Mountains+of+Christmas:wght@700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=202612220246">
 </head>
 <body class="page-wish">
   <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="moon" data-moon aria-hidden="true"></div>
   <div class="garland" aria-hidden="true"></div>
+  <div class="lights" data-lights aria-hidden="true"></div>
+  <div class="scene" data-scene aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand" href="https://epic-luminaries.vercel.app/" aria-label="Epic Luminaries home">
@@ -208,8 +212,9 @@
     Your email is used only for this wishlist. <a href="https://epic-luminaries.vercel.app/">epic-luminaries.vercel.app</a>
   </footer>
 
-  <script src="sky.js?v=202612220150" defer></script>
-  <script src="config.js?v=202612220150"></script>
-  <script src="wishlist.js?v=202612220150" defer></script>
+  <script src="sky.js?v=202612220246" defer></script>
+  <script src="scene.js?v=202612220246" defer></script>
+  <script src="config.js?v=202612220246"></script>
+  <script src="wishlist.js?v=202612220246" defer></script>
 </body>
 </html>
