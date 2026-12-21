@@ -1,0 +1,16 @@
+{
+  "name": "epic-luminaries-santa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Talk to Santa: a 60-second voice and chat call that leads to the Epic Luminaries wishlist.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}

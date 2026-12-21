@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Talk to Santa – Epic Luminaries Christmas Special</title>
+  <meta name="description" content="Call Santa Claus live, by voice or text, for one minute. A free Christmas special from Epic Luminaries, where you talk with history's greatest minds.">
+  <meta name="theme-color" content="#05050a">
+  <meta property="og:title" content="Santa is on the line – Epic Luminaries">
+  <meta property="og:description" content="A free one-minute voice call with Santa Claus. Then meet the 45 luminaries who stay on the line all year.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page-santa" data-phase="intro">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="https://epic-luminaries.vercel.app/" aria-label="Epic Luminaries home">
+      <img src="https://res.cloudinary.com/dqomhqbxu/image/upload/v1773442984/Epic_Luminaries_Logo_4_mtolmd.gif" alt="" width="34" height="34">
+      <span>Epic Luminaries</span>
+    </a>
+    <span class="pill pill-festive">Christmas special</span>
+    <a class="toplink" href="https://epic-luminaries.vercel.app/#pantheon">Meet all 45 luminaries</a>
+  </header>
+
+  <main>
+    <!-- Intro: name + language, then call -->
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <span class="pill"><span class="dot"></span>Live voice call · until 25 December</span>
+        <h1 id="intro-title">Santa is <em>on the line.</em></h1>
+        <p class="lede">This Christmas, Epic Luminaries brings Santa Claus to life. Talk to him out loud or type for one minute. He has a very busy night ahead.</p>
+
+        <form class="call-form" id="call-form" autocomplete="off">
+          <label class="sr-only" for="first-name">Your first name</label>
+          <input id="first-name" name="name" type="text" maxlength="30" placeholder="Your first name" required>
+          <label class="sr-only" for="lang">Language</label>
+          <div class="select-wrap">
+            <select id="lang" name="lang">
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+            </select>
+          </div>
+          <button class="btn-gold" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+            Call Santa
+          </button>
+        </form>
+        <p class="fine">Free · 60-second call · Works best in Chrome or Edge with your microphone on.</p>
+        <p class="fine fine-muted">Santa is an AI character made by Epic Luminaries. He never asks for personal details. Grown-ups, please stay close to little ones.</p>
+      </div>
+
+      <div class="intro-santa" aria-hidden="true">
+        <div class="orb-shell" data-state="idle">
+          <div class="orb-rings"><i></i><i></i><i></i></div>
+          <svg class="santa" viewBox="0 0 300 300"><use href="#santa-art"/></svg>
+        </div>
+        <ul class="teasers">
+          <li>Ask what the elves are making</li>
+          <li>Tell him your Christmas wish</li>
+          <li>Find out how the reindeer are doing</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Live call -->
+    <section class="call" id="call" aria-label="Call with Santa" hidden>
+      <div class="call-stage">
+        <div class="orb-shell orb-large" id="orb" data-state="idle">
+          <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="56"/>
+            <circle class="progress" id="timer-progress" cx="60" cy="60" r="56" pathLength="100"/>
+          </svg>
+          <div class="orb-rings"><i></i><i></i><i></i></div>
+          <svg class="santa" viewBox="0 0 300 300" aria-hidden="true"><use href="#santa-art"/></svg>
+        </div>
+        <div class="call-meta">
+          <span class="state-chip" id="state-chip">Connecting</span>
+          <span class="timer" id="timer" aria-label="Time left">1:00</span>
+        </div>
+      </div>
+
+      <div class="captions" aria-live="polite">
+        <p class="caption-santa" id="caption-santa"></p>
+        <p class="caption-you" id="caption-you"></p>
+      </div>
+
+      <div class="controls">
+        <button class="btn-mic" id="mic" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12z"/></svg>
+          <span id="mic-label">Tap to talk</span>
+        </button>
+        <form class="type-form" id="type-form" autocomplete="off">
+          <label class="sr-only" for="type-input">Type a message to Santa</label>
+          <input id="type-input" type="text" maxlength="200" placeholder="Or type to Santa…">
+          <button class="btn-send" type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+          </button>
+        </form>
+        <button class="btn-end" id="end" type="button">End call</button>
+      </div>
+      <p class="voice-note" id="voice-note" hidden></p>
+    </section>
+
+    <!-- Farewell -->
+    <section class="farewell" id="farewell" aria-live="assertive" hidden>
+      <div class="sleigh" aria-hidden="true">
+        <svg viewBox="0 0 120 40"><path d="M8 30c18 6 60 6 82-4l10-14h8l-9 16c-6 9-20 12-40 12H14z" /><path d="M30 20h40l-4 8H34z"/></svg>
+      </div>
+      <h2>Santa's sleigh is leaving…</h2>
+      <p>He's sending you to meet his friends, the luminaries.</p>
+      <div class="farewell-bar"><i id="farewell-bar"></i></div>
+      <a class="btn-ghost" id="go-now" href="/wishlist?from=santa">Continue</a>
+    </section>
+  </main>
+
+  <!-- Santa artwork, drawn once and reused -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="g-face" cx="50%" cy="40%" r="60%">
+        <stop offset="0" stop-color="#ffe2c4"/><stop offset="1" stop-color="#e9b48a"/>
+      </radialGradient>
+      <linearGradient id="g-hat" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e2453c"/><stop offset="1" stop-color="#8e1420"/>
+      </linearGradient>
+      <linearGradient id="g-fur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6dccb"/>
+      </linearGradient>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f8e4ab"/><stop offset=".45" stop-color="#e0b65c"/><stop offset="1" stop-color="#b8862b"/>
+      </linearGradient>
+      <g id="santa-art">
+        <!-- hat -->
+        <path d="M70 120c6-46 40-78 86-80 34-1 62 14 82 44 6 9 4 20-6 18-14-3-22-14-34-18 8 10 10 20 8 36z" fill="url(#g-hat)" stroke="url(#g-gold)" stroke-width="1.5"/>
+        <circle cx="236" cy="104" r="17" fill="url(#g-fur)" stroke="url(#g-gold)" stroke-width="1.2"/>
+        <!-- ears -->
+        <ellipse cx="90" cy="170" rx="10" ry="15" fill="url(#g-face)"/>
+        <ellipse cx="210" cy="170" rx="10" ry="15" fill="url(#g-face)"/>
+        <!-- face -->
+        <ellipse cx="150" cy="168" rx="60" ry="54" fill="url(#g-face)"/>
+        <!-- brows -->
+        <path d="M110 144c8-10 24-12 32-4-10 0-20 2-32 8z" fill="url(#g-fur)"/>
+        <path d="M190 144c-8-10-24-12-32-4 10 0 20 2 32 8z" fill="url(#g-fur)"/>
+        <!-- eyes -->
+        <g class="eyes">
+          <ellipse cx="128" cy="160" rx="6.5" ry="8" fill="#2a1a12"/>
+          <ellipse cx="172" cy="160" rx="6.5" ry="8" fill="#2a1a12"/>
+          <circle cx="130.5" cy="157" r="2.2" fill="#fff"/>
+          <circle cx="174.5" cy="157" r="2.2" fill="#fff"/>
+        </g>
+        <!-- cheeks -->
+        <circle cx="113" cy="182" r="12" fill="#f08a7a" opacity=".55"/>
+        <circle cx="187" cy="182" r="12" fill="#f08a7a" opacity=".55"/>
+        <!-- beard -->
+        <path d="M86 176c-6 30 2 62 22 84 12 13 26 22 42 24 16-2 30-11 42-24 20-22 28-54 22-84-8 14-22 22-36 22-10 0-18-4-28-4s-18 4-28 4c-14 0-28-8-36-22z" fill="url(#g-fur)" stroke="url(#g-gold)" stroke-width="1.2"/>
+        <path d="M112 232c8 8 20 14 38 14s30-6 38-14" fill="none" stroke="#d9ccb6" stroke-width="2" stroke-linecap="round"/>
+        <path d="M120 256c8 6 18 9 30 9s22-3 30-9" fill="none" stroke="#d9ccb6" stroke-width="2" stroke-linecap="round"/>
+        <!-- mouth -->
+        <g class="mouth-wrap"><ellipse class="mouth" cx="150" cy="206" rx="12" ry="5" fill="#7a1f24"/></g>
+        <!-- moustache -->
+        <path d="M150 190c-6-8-18-12-30-8-10 4-16 12-26 10 6 10 20 14 34 10 10-3 18-8 22-12z" fill="url(#g-fur)" stroke="#e0d3bd" stroke-width="1"/>
+        <path d="M150 190c6-8 18-12 30-8 10 4 16 12 26 10-6 10-20 14-34 10-10-3-18-8-22-12z" fill="url(#g-fur)" stroke="#e0d3bd" stroke-width="1"/>
+        <!-- nose -->
+        <ellipse cx="150" cy="182" rx="11" ry="9" fill="#ee9a85"/>
+        <ellipse cx="146" cy="179" rx="3.5" ry="2.5" fill="#fff" opacity=".6"/>
+        <!-- hat trim (in front of the forehead) -->
+        <path d="M62 118c0-10 8-16 18-16h140c10 0 18 6 18 16s-8 16-18 16H80c-10 0-18-6-18-16z" fill="url(#g-fur)" stroke="url(#g-gold)" stroke-width="1.5"/>
+      </g>
+    </defs>
+  </svg>
+
+  <script src="/sky.js" defer></script>
+  <script src="/santa.js" defer></script>
+</body>
+</html>

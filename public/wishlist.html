@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Join the wishlist – Epic Luminaries</title>
+  <meta name="description" content="Santa has flown off, but 45 luminaries stay on the line all year. Join the Epic Luminaries wishlist.">
+  <meta name="theme-color" content="#05050a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page-wish">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="https://epic-luminaries.vercel.app/" aria-label="Epic Luminaries home">
+      <img src="https://res.cloudinary.com/dqomhqbxu/image/upload/v1773442984/Epic_Luminaries_Logo_4_mtolmd.gif" alt="" width="34" height="34">
+      <span>Epic Luminaries</span>
+    </a>
+    <span class="pill pill-festive">Christmas special</span>
+    <a class="toplink" href="https://epic-luminaries.vercel.app/">Visit the main site</a>
+  </header>
+
+  <main>
+    <section class="wish" aria-labelledby="wish-title">
+      <div>
+        <span class="pill"><span class="dot"></span>A message from Santa</span>
+        <h1 id="wish-title"><span id="hello">Santa sent you.</span><br><em>His friends are waiting.</em></h1>
+        <p class="lede">Santa has gone back to his sleigh, but 45 luminaries stay on the line all year. Ask Tagore about courage, Einstein about wonder, Rumi about love, by voice or by text.</p>
+        <p class="lede">Would you use it? Join the wishlist and we'll tell you first when new luminaries and voice features open.</p>
+        <ul class="mini-list">
+          <li><span class="k">01</span><span><b>Real conversations.</b> Each luminary answers from their own life, writings and era.</span></li>
+          <li><span class="k">02</span><span><b>Your language.</b> Talk out loud or type, in 7 languages.</span></li>
+          <li><span class="k">03</span><span><b>Free to begin.</b> 5 conversations a month, no credit card.</span></li>
+        </ul>
+      </div>
+
+      <div class="card" id="wish-card">
+        <form id="wish-form" novalidate>
+          <h2>The wishlist</h2>
+          <p class="sub">One email when it's your turn. No spam, and you can leave any time.</p>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="luminary">Who would you call first?</label>
+            <select id="luminary" name="luminary">
+              <option value="">Not sure yet</option>
+              <option>Rabindranath Tagore</option>
+              <option>Albert Einstein</option>
+              <option>Rumi</option>
+              <option>Kazi Nazrul Islam</option>
+              <option>Buddha</option>
+              <option>Swami Vivekananda</option>
+              <option>Marie Curie</option>
+              <option>Mother Teresa</option>
+              <option>Marcus Aurelius</option>
+              <option>Lao Tzu</option>
+              <option>Sri Ramakrishna</option>
+              <option>Hazrat Shah Jalal</option>
+              <option>Santa Claus, again!</option>
+            </select>
+          </div>
+
+          <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+
+          <label class="check">
+            <input type="checkbox" id="consent" required>
+            <span>I'm 13 or older, or I'm a parent adding my own email, and I'm happy to get emails from Epic Luminaries about this.</span>
+          </label>
+
+          <button class="btn-gold" type="submit" id="wish-submit">Join the wishlist</button>
+          <p class="form-msg" id="form-msg" role="alert"></p>
+        </form>
+
+        <div class="success" id="success" hidden>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9L22 9.3l-5.7 4.7L18.2 22 12 17.8 5.8 22l1.9-8L2 9.3l7.4-.4z"/></svg>
+          <h3>You're on the list.</h3>
+          <p>Merry Christmas! We'll write to you when it's your turn.</p>
+          <div class="actions">
+            <a class="btn-gold" href="https://epic-luminaries.vercel.app/">Explore Epic Luminaries</a>
+            <a class="btn-ghost" href="/">Call Santa again</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lum-strip" aria-labelledby="lum-title">
+      <h2 id="lum-title">A few of the 45 luminaries</h2>
+      <div class="lum-grid">
+        <article class="lum"><p class="n">Tagore</p><p class="t">The World Poet, on courage and beginnings.</p></article>
+        <article class="lum"><p class="n">Einstein</p><p class="t">On wonder, curiosity and big questions.</p></article>
+        <article class="lum"><p class="n">Rumi</p><p class="t">On love, longing and the heart.</p></article>
+        <article class="lum"><p class="n">Nazrul</p><p class="t">The Rebel Poet, on spirit and freedom.</p></article>
+        <article class="lum"><p class="n">Marie Curie</p><p class="t">On persistence and discovery.</p></article>
+        <article class="lum"><p class="n">Marcus Aurelius</p><p class="t">On calm in hard times.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Santa and every luminary are AI characters built by Epic Luminaries, a way to explore ideas, never the real person speaking.
+    Your email is used only for this wishlist. <a href="https://epic-luminaries.vercel.app/">epic-luminaries.vercel.app</a>
+  </footer>
+
+  <script src="/sky.js" defer></script>
+  <script src="/wishlist.js" defer></script>
+</body>
+</html>
