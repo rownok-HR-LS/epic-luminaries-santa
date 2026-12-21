@@ -1,5 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
+  const ENDPOINT = (window.SANTA_CONFIG && window.SANTA_CONFIG.endpoint) || "";
   const params = new URLSearchParams(location.search);
   const source = params.get("from") === "santa" ? "santa" : "direct";
 
@@ -24,18 +25,26 @@
     }
     btn.disabled = true;
     btn.textContent = "Joining…";
+    const payload = {
+      action: "wishlist",
+      email,
+      luminary: $("luminary").value,
+      consent: true,
+      source,
+      website: form.elements.website.value,
+    };
     try {
-      const res = await fetch("/api/wishlist", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email,
-          luminary: $("luminary").value,
-          consent: true,
-          source,
-          website: form.elements.website.value,
-        }),
-      });
+      const res = ENDPOINT
+        ? await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "content-type": "text/plain;charset=utf-8" }, // simple request: no CORS preflight
+            body: JSON.stringify(payload),
+          })
+        : await fetch("api/wishlist", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
+          });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "save_failed");
       form.hidden = true;

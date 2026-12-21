@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#05050a">
   <meta property="og:title" content="Santa is on the line – Epic Luminaries">
   <meta property="og:description" content="A free one-minute voice call with Santa Claus. Then meet the 45 luminaries who stay on the line all year.">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body class="page-santa" data-phase="intro">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -113,7 +113,7 @@
       <h2>Santa's sleigh is leaving…</h2>
       <p>He's sending you to meet his friends, the luminaries.</p>
       <div class="farewell-bar"><i id="farewell-bar"></i></div>
-      <a class="btn-ghost" id="go-now" href="/wishlist?from=santa">Continue</a>
+      <a class="btn-ghost" id="go-now" href="wishlist.html?from=santa">Continue</a>
     </section>
   </main>
 
@@ -172,7 +172,8 @@
     </defs>
   </svg>
 
-  <script src="/sky.js" defer></script>
-  <script src="/santa.js" defer></script>
+  <script src="sky.js" defer></script>
+  <script src="config.js"></script>
+  <script src="santa.js" defer></script>
 </body>
 </html>

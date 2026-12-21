@@ -21,6 +21,22 @@ If the AI key is missing or slow, Santa answers with scripted lines instead, so 
 Bangla text works everywhere; Bangla *speech* only plays on devices that have a Bangla voice installed,
 otherwise Santa's words are shown on screen.
 
+## GitHub Pages + Google Sheet (no Vercel needed)
+
+The site in `public/` is plain HTML, so GitHub Pages can host it. Santa's AI and the wishlist then run in one
+Google Apps Script attached to a Google Sheet (`apps-script/Code.gs`).
+
+1. Create a Google Sheet, for example "Epic Luminaries wishlist".
+2. **Extensions → Apps Script**. Delete the sample code and paste all of `apps-script/Code.gs`. Save.
+3. **Project Settings (gear) → Script properties → Add**: `ANTHROPIC_API_KEY` = your key from console.anthropic.com
+   (set a monthly spend limit on the key). Skip this to keep Santa on scripted answers.
+4. Optional: in the editor pick `testSanta` and press **Run** to check the key (approve the permissions it asks for).
+5. **Deploy → New deployment → type: Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy
+   the web app URL (it ends in `/exec`).
+6. Paste that URL into `public/config.js` (`endpoint: "…/exec"`), commit and push. GitHub Pages redeploys in about a minute.
+
+Without the URL the site still works: Santa uses scripted answers, but wishlist signups can't be saved.
+
 ## Deploy on Vercel
 
 1. Push this folder to a GitHub repository and import it in Vercel (Framework preset: **Other**, no build command).
