@@ -15,6 +15,9 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".mp4": "video/mp4",
   ".ico": "image/x-icon",
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
@@ -47,7 +50,7 @@ async function handleApi(req, res, url) {
   res.end(Buffer.from(await response.arrayBuffer()));
 }
 
-async function handleStatic(res, url) {
+async function handleStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith("/")) rel += "index.html";
   let file = path.join(publicDir, rel);
@@ -64,10 +67,17 @@ async function handleStatic(res, url) {
   }
   try {
     const data = await readFile(file);
-    res.writeHead(200, {
-      "content-type": types[path.extname(file)] || "application/octet-stream",
-      "cache-control": "no-store",
-    });
+    const type = types[path.extname(file)] || "application/octet-stream";
+    // byte ranges, so videos can seek like they do on GitHub Pages
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (range) {
+      const start = range[1] ? Number(range[1]) : data.length - Number(range[2]);
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+      res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${data.length}`, "content-length": end - start + 1, "cache-control": "no-store" });
+      res.end(data.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "cache-control": "no-store" });
     res.end(data);
   } catch {
     res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
@@ -79,7 +89,7 @@ http
     const url = new URL(req.url, `http://localhost:${port}`);
     try {
       if (url.pathname.startsWith("/api/")) await handleApi(req, res, url);
-      else await handleStatic(res, url);
+      else await handleStatic(req, res, url);
     } catch (err) {
       console.error(err);
       if (!res.headersSent) res.writeHead(500);

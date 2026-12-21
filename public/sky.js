@@ -1,15 +1,16 @@
-// Quiet snowfall behind the page: the December night the page is set in.
+// Snow falling over the page: soft dots and real six-point snowflakes, with a few warm glows.
 (() => {
   const canvas = document.getElementById("sky");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let w, h, dpr, flakes = [];
+  const GLOWS = ["255,215,106", "255,240,220", "255,215,106", "255,180,120"];
+  let w, h, dpr, flakes = [], stars = [], glows = [];
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const newFlake = (anywhere) => ({
-    x: rand(0, w), y: anywhere ? rand(0, h) : -4,
-    r: rand(1, 2.6), vy: rand(0.25, 0.7), drift: rand(0, Math.PI * 2), a: rand(0.25, 0.6),
+    x: rand(0, w), y: anywhere ? rand(0, h) : -6,
+    r: Math.random() < 0.18 ? rand(4, 9) : rand(1, 3.2), vy: rand(0.35, 1.1), drift: rand(0, Math.PI * 2), a: rand(0.55, 0.95), rot: rand(0, Math.PI), spin: rand(-0.01, 0.01),
   });
 
   function resize() {
@@ -19,22 +20,59 @@
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    flakes = Array.from({ length: Math.round((w * h) / 16000) }, () => newFlake(true));
+    const area = w * h;
+    flakes = Array.from({ length: Math.round(area / 5200) }, () => newFlake(true));
+    stars = Array.from({ length: 0 }, () => ({ x: rand(0, w), y: rand(0, h * 0.7), r: rand(0.4, 1.4), p: rand(0, 6.28), s: rand(0.6, 1.8) }));
+    glows = Array.from({ length: w < 600 ? 5 : 10 }, (_, i) => ({ x: rand(0, w), y: rand(h * 0.1, h * 0.8), r: rand(20, 60), c: GLOWS[i % GLOWS.length], a: rand(0.05, 0.12) }));
   }
 
   function draw(t) {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#9fb4c8";
+    for (const g of glows) {
+      const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+      grad.addColorStop(0, `rgba(${g.c},${g.a})`);
+      grad.addColorStop(1, `rgba(${g.c},0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2);
+    }
+    ctx.fillStyle = "#fff8e6";
+    for (const s of stars) {
+      ctx.globalAlpha = reduce ? 0.7 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / 1000 * s.s + s.p));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#ffffff";
     for (const f of flakes) {
       if (!reduce) {
         f.y += f.vy;
-        f.x += Math.sin(t / 2000 + f.drift) * 0.2;
-        if (f.y > h + 4) Object.assign(f, newFlake(false));
+        f.x += Math.sin(t / 2000 + f.drift) * 0.3;
+        if (f.y > h + 6) Object.assign(f, newFlake(false));
       }
       ctx.globalAlpha = f.a;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (f.r > 3.5) {
+        // a real six-point snowflake
+        f.rot += reduce ? 0 : f.spin;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1, f.r / 5);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.moveTo(0, 0); ctx.lineTo(0, -f.r);
+          ctx.moveTo(0, -f.r * 0.55); ctx.lineTo(f.r * 0.28, -f.r * 0.8);
+          ctx.moveTo(0, -f.r * 0.55); ctx.lineTo(-f.r * 0.28, -f.r * 0.8);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     if (!reduce) requestAnimationFrame(draw);
