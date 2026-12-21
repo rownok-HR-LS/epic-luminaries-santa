@@ -81,10 +81,119 @@
   let lastInputWasVoice = false;
   let speakToken = 0;
 
+  // ---------- portraits ----------
+  const tpl = $("santa-tpl");
+  document.querySelectorAll(".portrait").forEach((p) => p.appendChild(tpl.content.cloneNode(true)));
+
   function setState(s) {
     orb.dataset.state = s;
+    call.dataset.live = s;
     chip.textContent = t.states[s] || s;
   }
+
+  // ---------- lip sync ----------
+  // Santa's mouth follows the letters he is saying. Each letter maps to a mouth shape (viseme):
+  // m/b/p close the lips, f/v touch the teeth, o/u/w round them, a opens wide, the rest sit half open.
+  // Timing comes from the voice's word boundaries when the browser sends them, otherwise from an
+  // estimate that is re-measured after every sentence.
+  const lips = (() => {
+    const PAUSE = { " ": 0.6, ",": 4, ";": 4, ":": 4, ".": 6, "!": 6, "?": 6, "।": 6, "—": 3, "-": 1 };
+    const BN = { a: "অআা", e: "ইঈিীএঐেৈয়", o: "উঊুূওঔোৌ", m: "পবভম", f: "ফ" };
+    let unit = 64;           // ms per letter at rate 1
+    let raf = 0, vis = [], cum = [], rate = 1;
+    let anchorIdx = 0, anchorAt = 0, capIdx = Infinity, sawBoundary = false, startedAt = 0;
+    let shown = "rest", shownAt = 0, owner = 0;
+
+    function visemeOf(ch, prev) {
+      if (PAUSE[ch] !== undefined || /\s/.test(ch)) return "rest";
+      const c = ch.toLowerCase();
+      if ("mbp".includes(c)) return "m";
+      if ("fv".includes(c)) return "f";
+      if ("ouwq".includes(c)) return "o";
+      if (c === "r") return "o";
+      if (c === "a") return "a";
+      if (c === "h") return prev === "rest" ? "a" : "e";
+      if (/[a-z]/.test(c)) return "e";
+      for (const k in BN) if (BN[k].includes(ch)) return k;
+      if (ch === "্") return null;              // Bangla hasant: no sound of its own
+      if (/[\u0980-\u09FF]/.test(ch)) return "a"; // other Bangla letters carry the inherent vowel
+      return "e";
+    }
+
+    function prepare(text) {
+      vis = []; cum = [];
+      let total = 0, prev = "rest";
+      for (const ch of text) {
+        const v = visemeOf(ch, prev);
+        const w = v === null ? 0 : PAUSE[ch] ?? (v === "rest" ? 0.6 : 1);
+        vis.push(v || prev);
+        total += w;
+        cum.push(total);
+        prev = v || prev;
+      }
+      return total;
+    }
+
+    function show(v, now) {
+      if (v === shown) return;
+      if (now - shownAt < 55 && v !== "rest") return; // hold each shape a moment, no flicker
+      shown = v; shownAt = now;
+      orb.dataset.viseme = v;
+    }
+
+    function frame(now) {
+      const base = anchorIdx > 0 ? cum[anchorIdx - 1] : 0;
+      const target = base + ((now - anchorAt) * rate) / unit;
+      let i = anchorIdx;
+      while (i < cum.length - 1 && cum[i] < target) i++;
+      if (i >= capIdx) {
+        // speech is slower than the estimate: keep the word's last shape briefly, then rest
+        show(now - anchorAt > 900 ? "rest" : vis[Math.max(anchorIdx, capIdx - 1)], now);
+      } else if (target > cum[cum.length - 1]) {
+        show("rest", now);
+      } else {
+        show(vis[i], now);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    return {
+      start(text, r, who) {
+        cancelAnimationFrame(raf);
+        owner = who;
+        rate = r || 1;
+        prepare(text);
+        anchorIdx = 0; capIdx = Infinity; sawBoundary = false;
+        anchorAt = startedAt = performance.now();
+        raf = requestAnimationFrame(frame);
+      },
+      word(charIndex, charLength, text) {
+        const now = performance.now();
+        if (sawBoundary && charIndex > anchorIdx) {
+          // re-measure speed from the last word to this one
+          const units = (cum[charIndex - 1] ?? 0) - (anchorIdx > 0 ? cum[anchorIdx - 1] : 0);
+          const ms = now - anchorAt;
+          if (units > 0 && ms > 80) unit = Math.min(120, Math.max(35, unit * 0.6 + ((ms * rate) / units) * 0.4));
+        }
+        sawBoundary = true;
+        anchorIdx = Math.min(charIndex, cum.length - 1);
+        anchorAt = now;
+        const len = charLength || (text.slice(charIndex).search(/[\s,.!?;:।]/) + 1 || text.length - charIndex);
+        capIdx = Math.min(cum.length, charIndex + len);
+      },
+      stop(measured, who) {
+        if (who !== owner) return; // a newer sentence owns the mouth now
+        cancelAnimationFrame(raf);
+        if (measured && !sawBoundary && cum.length) {
+          const ms = performance.now() - startedAt;
+          const units = cum[cum.length - 1];
+          if (units > 0 && ms > 400) unit = Math.min(120, Math.max(35, unit * 0.5 + ((ms * rate) / units) * 0.5));
+        }
+        shown = "rest";
+        orb.dataset.viseme = "rest";
+      },
+    };
+  })();
 
   // ---------- speech out ----------
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
@@ -110,12 +219,20 @@
       const words = text.split(/\s+/).length;
       const guess = Math.max(2500, words * 420);
       let done = false;
-      const finish = () => { if (done) return; done = true; clearTimeout(guard); resolve(token === speakToken); };
+      let spoke = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        lips.stop(spoke && token === speakToken, token);
+        resolve(token === speakToken);
+      };
       const guard = setTimeout(finish, guess + 6000);
       const voice = synth && pickVoice();
       if (!voice) {
-        // No voice for this language: show the words and pause about as long as speaking would take.
+        // No voice for this language: show the words, move the lips at a natural pace.
         if (lang === "bn" && t.noVoiceOut) showNote(t.noVoiceOut);
+        lips.start(text, 0.9, token);
         setTimeout(finish, guess);
         return;
       }
@@ -125,6 +242,8 @@
       u.lang = voice.lang;
       u.pitch = lang === "en" ? 0.8 : 0.95;
       u.rate = lang === "en" ? 0.95 : 0.9;
+      u.onstart = () => { if (token === speakToken) { spoke = true; lips.start(text, u.rate, token); } };
+      u.onboundary = (e) => { if (token === speakToken && e.name !== "sentence") lips.word(e.charIndex, e.charLength, text); };
       u.onend = finish;
       u.onerror = finish;
       synth.speak(u);
@@ -265,8 +384,9 @@
     intro.hidden = true;
     call.hidden = false;
     document.body.dataset.phase = "call";
+    window.Jingle?.stop(); // the music is for the home page only
     micLabel.textContent = t.tap;
-    typeInput.placeholder = l === "bn" ? "অথবা সান্তাকে লিখুন…" : "Or type to Santa…";
+    typeInput.placeholder = l === "bn" ? "অথবা সান্তাকে লিখুন" : "Or type to Santa";
     if (l === "bn") $("end").textContent = "কল শেষ করুন";
     if (!recognition) { micBtn.disabled = true; showNote(t.noVoiceIn); }
     setState("connecting");

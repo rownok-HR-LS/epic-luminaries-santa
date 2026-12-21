@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Join the wishlist – Epic Luminaries</title>
   <meta name="description" content="Santa has flown off, but 45 luminaries stay on the line all year. Join the Epic Luminaries wishlist.">
-  <meta name="theme-color" content="#05050a">
+  <meta name="theme-color" content="#fbf7f1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,33 +14,34 @@
 </head>
 <body class="page-wish">
   <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="garland" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand" href="https://epic-luminaries.vercel.app/" aria-label="Epic Luminaries home">
-      <img src="https://res.cloudinary.com/dqomhqbxu/image/upload/v1773442984/Epic_Luminaries_Logo_4_mtolmd.gif" alt="" width="34" height="34">
+      <span class="brand-mark" aria-hidden="true"><img src="https://res.cloudinary.com/dqomhqbxu/image/upload/v1773442984/Epic_Luminaries_Logo_4_mtolmd.gif" alt="" width="28" height="28"></span>
       <span>Epic Luminaries</span>
     </a>
-    <span class="pill pill-festive">Christmas special</span>
-    <a class="toplink" href="https://epic-luminaries.vercel.app/">Visit the main site</a>
+    <span class="topbar-tag">Christmas special</span>
+    <div class="topbar-right"><a class="toplink" href="https://epic-luminaries.vercel.app/">Visit the main site</a></div>
   </header>
 
   <main>
     <section class="wish" aria-labelledby="wish-title">
       <div>
-        <span class="pill"><span class="dot"></span>A message from Santa</span>
-        <h1 id="wish-title"><span id="hello">Santa sent you.</span><br><em>His friends are waiting.</em></h1>
-        <p class="lede">Santa has gone back to his sleigh, but 45 luminaries stay on the line all year. Ask Tagore about courage, Einstein about wonder, Rumi about love, by voice or by text.</p>
-        <p class="lede">Would you use it? Join the wishlist and we'll tell you first when new luminaries and voice features open.</p>
+        <p class="status" id="hello">Santa sent you</p>
+        <h1 id="wish-title">45 great minds are still <em>on the line</em></h1>
+        <p class="lede">Santa has flown back to the North Pole. On Epic Luminaries you can ask Tagore about courage, Einstein about wonder and Rumi about love, by voice or by text, all year.</p>
+        <p class="lede">Would you use it? Join the wishlist and we'll write to you first when new luminaries and voice features open.</p>
         <ul class="mini-list">
-          <li><span class="k">01</span><span><b>Real conversations.</b> Each luminary answers from their own life, writings and era.</span></li>
-          <li><span class="k">02</span><span><b>Your language.</b> Talk out loud or type, in 7 languages.</span></li>
-          <li><span class="k">03</span><span><b>Free to begin.</b> 5 conversations a month, no credit card.</span></li>
+          <li><span class="k">01</span><span><b>Real conversations</b> · Each luminary answers from their own life, writings and era.</span></li>
+          <li><span class="k">02</span><span><b>Your language</b> · Talk out loud or type, in 7 languages.</span></li>
+          <li><span class="k">03</span><span><b>Free to begin</b> · 5 conversations a month, no credit card.</span></li>
         </ul>
       </div>
 
       <div class="card" id="wish-card">
         <form id="wish-form" novalidate>
-          <h2>The wishlist</h2>
+          <h2>Join the wishlist</h2>
           <p class="sub">One email when it's your turn. No spam, and you can leave any time.</p>
 
           <div class="field">
@@ -64,7 +65,7 @@
               <option>Lao Tzu</option>
               <option>Sri Ramakrishna</option>
               <option>Hazrat Shah Jalal</option>
-              <option>Santa Claus, again!</option>
+              <option>Santa Claus, again</option>
             </select>
           </div>
 
@@ -75,16 +76,16 @@
             <span>I'm 13 or older, or I'm a parent adding my own email, and I'm happy to get emails from Epic Luminaries about this.</span>
           </label>
 
-          <button class="btn-gold" type="submit" id="wish-submit">Join the wishlist</button>
+          <button class="btn-red" type="submit" id="wish-submit">Join the wishlist</button>
           <p class="form-msg" id="form-msg" role="alert"></p>
         </form>
 
         <div class="success" id="success" hidden>
-          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9L22 9.3l-5.7 4.7L18.2 22 12 17.8 5.8 22l1.9-8L2 9.3l7.4-.4z"/></svg>
-          <h3>You're on the list.</h3>
-          <p>Merry Christmas! We'll write to you when it's your turn.</p>
+          <svg class="check-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+          <h3>You're on the list</h3>
+          <p>Merry Christmas. We'll write to you when it's your turn.</p>
           <div class="actions">
-            <a class="btn-gold" href="https://epic-luminaries.vercel.app/">Explore Epic Luminaries</a>
+            <a class="btn-red" href="https://epic-luminaries.vercel.app/">Explore Epic Luminaries</a>
             <a class="btn-ghost" href="./">Call Santa again</a>
           </div>
         </div>
@@ -94,12 +95,12 @@
     <section class="lum-strip" aria-labelledby="lum-title">
       <h2 id="lum-title">A few of the 45 luminaries</h2>
       <div class="lum-grid">
-        <article class="lum"><p class="n">Tagore</p><p class="t">The World Poet, on courage and beginnings.</p></article>
-        <article class="lum"><p class="n">Einstein</p><p class="t">On wonder, curiosity and big questions.</p></article>
-        <article class="lum"><p class="n">Rumi</p><p class="t">On love, longing and the heart.</p></article>
-        <article class="lum"><p class="n">Nazrul</p><p class="t">The Rebel Poet, on spirit and freedom.</p></article>
-        <article class="lum"><p class="n">Marie Curie</p><p class="t">On persistence and discovery.</p></article>
-        <article class="lum"><p class="n">Marcus Aurelius</p><p class="t">On calm in hard times.</p></article>
+        <article class="lum"><p class="n">Tagore</p><p class="t">The World Poet, on courage and beginnings</p></article>
+        <article class="lum"><p class="n">Einstein</p><p class="t">On wonder, curiosity and big questions</p></article>
+        <article class="lum"><p class="n">Rumi</p><p class="t">On love, longing and the heart</p></article>
+        <article class="lum"><p class="n">Nazrul</p><p class="t">The Rebel Poet, on spirit and freedom</p></article>
+        <article class="lum"><p class="n">Marie Curie</p><p class="t">On persistence and discovery</p></article>
+        <article class="lum"><p class="n">Marcus Aurelius</p><p class="t">On calm in hard times</p></article>
       </div>
     </section>
   </main>
