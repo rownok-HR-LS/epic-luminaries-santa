@@ -1,8 +1,9 @@
 // Talk to Santa: one-minute voice + text call, then off to the wishlist.
 (() => {
   const CALL_SECONDS = 60;
-  const NEXT_URL = "/wishlist?from=santa"; // change to the landing page's wishlist when it has one
+  const NEXT_URL = "wishlist.html?from=santa"; // change to the landing page's wishlist when it has one
   const API_TIMEOUT_MS = 15000;
+  const ENDPOINT = (window.SANTA_CONFIG && window.SANTA_CONFIG.endpoint) || "";
 
   const $ = (id) => document.getElementById(id);
   const intro = $("intro"), call = $("call"), farewell = $("farewell");
@@ -209,13 +210,23 @@
     const timeout = setTimeout(() => ctl.abort(), API_TIMEOUT_MS);
     let reply = "";
     try {
-      const res = await fetch("/api/santa", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, lang, messages: history }),
-        signal: ctl.signal,
-      });
-      if (res.ok) reply = (await res.json()).reply || "";
+      const payload = { action: "santa", name, lang, messages: history };
+      const res = ENDPOINT
+        ? await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "content-type": "text/plain;charset=utf-8" }, // simple request: no CORS preflight
+            body: JSON.stringify(payload),
+            signal: ctl.signal,
+          })
+        : location.hostname.endsWith("github.io")
+          ? null // GitHub Pages has no api/ routes: use the scripted replies
+          : await fetch("api/santa", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(payload),
+              signal: ctl.signal,
+            });
+      if (res && res.ok) reply = (await res.json()).reply || "";
     } catch { /* fall back below */ }
     clearTimeout(timeout);
     if (ended || ctl !== pending) return;
