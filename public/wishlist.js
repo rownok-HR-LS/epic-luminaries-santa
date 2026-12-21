@@ -6,7 +6,7 @@
 
   let name = "";
   try { name = sessionStorage.getItem("santa_name") || ""; } catch {}
-  if (name && source === "santa") $("hello").textContent = `${name}, Santa sent you.`;
+  if (name && source === "santa") $("hello").textContent = `${name}, Santa sent you`;
 
   const form = $("wish-form"), msg = $("form-msg"), btn = $("wish-submit");
 
