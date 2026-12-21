@@ -1,18 +1,18 @@
-// Santa on video. The home card plays Santa waving hello. The call portrait has two clips made from
-// the same pose: Santa listening and Santa talking. While he speaks the talking clip shows; when his
-// voice really pauses (a sentence break, or while he listens) it fades to the listening clip.
-// The pauses come from the lip-sync engine in santa.js, which sets data-viseme on the portrait.
+// Santa on video. The home card plays Santa waving hello. The call portrait has two clips: Santa
+// listening and Santa talking. The talking clip is an 8-second Flow scene whose first and last frame
+// are the same pose, so it loops with no visible jump. Santa switches to it when his voice starts and
+// stays on it for the whole reply, however many sentences, and only goes back to listening when the
+// reply is finished. santa.js sets data-state ("speaking" for a whole reply) and data-viseme (mouth
+// shapes) on the portrait.
 //
-// The clips are only a few seconds long, so each one plays from two copies that dissolve into each
-// other at the loop point. A long sentence never shows a hard jump back to the start, and after a
-// pause the talking clip carries on from where it stopped. If the clips can't play, the drawn Santa
+// Each clip plays from two copies that dissolve into each other at the loop point. After a reply the
+// talking clip carries on from where it stopped next time. If the clips can't play, the drawn Santa
 // stays.
 (() => {
   const V = document.currentScript?.dataset.v || "1";
   const SRC = { idle: `media/santa-idle.mp4?v=${V}`, talk: `media/santa-talk.mp4?v=${V}`, wave: `media/santa-wave.mp4?v=${V}` };
   const POSTER = `media/santa-poster.jpg?v=${V}`;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const QUIET_MS = 560; // a pause shorter than this (a comma, a breath, a sentence break) keeps Santa talking
   const XFADE = 0.45;   // seconds the two copies overlap at the loop point
 
   function video(src) {
@@ -66,10 +66,9 @@
     const live = portrait.id === "orb"; // the call portrait talks; the card one just waves
     const wrap = document.createElement("div");
     wrap.className = "santa-video";
-    // the talking clip opens with the wave; loop only the part after his hand comes down
     const idle = seamless(live ? "idle" : "wave", 0);
     wrap.appendChild(idle.box);
-    const talk = live ? seamless("talk", 1.4) : null;
+    const talk = live ? seamless("talk", 0) : null;
     if (talk) wrap.appendChild(talk.box);
     portrait.appendChild(wrap);
 
@@ -80,14 +79,14 @@
     idle.first.addEventListener("error", () => { wrap.remove(); portrait.classList.remove("has-video"); }, { once: true });
     if (!talk) return;
 
-    let talking = false, lastSound = 0, startedOnce = false, stopTimer = 0;
+    let talking = false, voiceStarted = false, startedOnce = false, stopTimer = 0;
     function setTalking(on) {
       if (on === talking) return;
       talking = on;
       wrap.classList.toggle("talking", on);
       clearTimeout(stopTimer);
       if (on) {
-        talk.start(startedOnce ? undefined : 1.4); // carry on from where he paused
+        talk.start(startedOnce ? undefined : 0); // carry on from where the last reply stopped
         startedOnce = true;
       } else {
         // let the fade finish, then hold the talking clip where it is
@@ -95,11 +94,11 @@
       }
     }
     (function tick() {
-      const now = performance.now();
+      // talk from the first sound of a reply until the whole reply is finished
       const speaking = portrait.dataset.state === "speaking";
-      if (speaking && portrait.dataset.viseme && portrait.dataset.viseme !== "rest") lastSound = now;
-      // stay on the talking clip until the voice has been quiet a moment, even between sentences
-      setTalking(now - lastSound < QUIET_MS);
+      if (!speaking) voiceStarted = false;
+      else if (portrait.dataset.viseme && portrait.dataset.viseme !== "rest") voiceStarted = true;
+      setTalking(speaking && voiceStarted);
       requestAnimationFrame(tick);
     })();
   });
